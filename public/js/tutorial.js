@@ -19,14 +19,40 @@ export const el = (tag, cls = '', parent = null, html = '') => {
 
 // Steps of a looping script: durations in seconds; render(i) runs whenever the
 // step changes (also after wrapping), so it must set the whole scene for step i.
-export function steps(durations, render) {
+// With { ptr, tap }: tap(i) names the element whose tap *produces* step i (an
+// element, or [element, { long, right }], or null). The pointer glides there
+// `lead` seconds before step i starts and taps exactly when the board changes.
+export function steps(durations, render, { ptr = null, tap = null, lead = 0.45 } = {}) {
   const total = durations.reduce((a, b) => a + b, 0);
+  const n = durations.length;
+  const target = i => {
+    const v = tap?.(i);
+    return Array.isArray(v) ? v : v ? [v, {}] : null;
+  };
   let last = -1;
+  let aimed = -1;
   return t => {
     let k = t % total;
     let i = 0;
-    while (i < durations.length - 1 && k >= durations[i]) k -= durations[i++];
-    if (i !== last) { last = i; render(i); }
+    while (i < n - 1 && k >= durations[i]) k -= durations[i++];
+    if (i !== last) {
+      last = i;
+      render(i);
+      if (ptr) {
+        const now = target(i);
+        if (now) ptr.to(now[0], { press: true, ...now[1] });
+        else if (!target((i + 1) % n)) ptr.hide();
+      }
+    }
+    // Move ahead to the next tap so the finger arrives before the change.
+    const next = (i + 1) % n;
+    const left = durations[i] - k;
+    if (ptr && aimed !== next && left <= Math.max(lead, 0) && last === i) {
+      aimed = next;
+      const nt = target(next);
+      if (nt) ptr.to(nt[0]);
+    }
+    if (aimed === i) aimed = -1;
   };
 }
 
