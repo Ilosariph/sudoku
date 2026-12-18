@@ -463,3 +463,146 @@ dialog menu button.primary { border-color: var(--accent); background: var(--acce
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: 0.01ms !important; transition: none !important; }
 }
+
+/* Tutorial mini board: readable pencil marks */
+.tut-stage .notes { inset: 0; font-size: 8px; }
+
+/* ── Tutorial (js/tutorial.js, shared by the siwi.li games) ── */
+.tut-overlay {
+  --tut-bg: var(--surface, var(--cell-bg, #fffdf8));
+  --tut-ink: var(--ink, var(--text, #2c2826));
+  --tut-muted: var(--ink-light, var(--muted, #8a8279));
+  --tut-line: var(--line, var(--grid-line, #ddd5c8));
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 1rem;
+  background: rgba(20, 16, 12, 0.5);
+  animation: tut-fade 0.2s ease;
+}
+.tut-overlay[hidden] { display: none; }
+.tut-box {
+  position: relative;
+  width: min(480px, 100%);
+  max-height: calc(100dvh - 2rem);
+  overflow-y: auto;
+  background: var(--tut-bg);
+  color: var(--tut-ink);
+  border-radius: 14px;
+  padding: 1.2rem 1.3rem 1rem;
+  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+  text-align: left;
+  animation: tut-rise 0.25s ease;
+}
+.tut-kicker { font-size: 0.68rem; letter-spacing: 0.08em; text-transform: uppercase; color: var(--tut-muted); margin-bottom: 0.6rem; }
+.tut-close { position: absolute; top: 0.55rem; right: 0.6rem; border: 0 !important; background: none !important; font-size: 1.4rem; line-height: 1; padding: 0.15rem 0.4rem; color: var(--tut-muted); }
+.tut-stage {
+  position: relative;
+  height: 190px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 1rem;
+  overflow: hidden;
+  border: 1px solid var(--tut-line);
+  border-radius: 10px;
+  background: var(--bg);
+  margin-bottom: 0.85rem;
+  pointer-events: none;
+  user-select: none;
+  -webkit-user-select: none;
+}
+.tut-title { font-family: 'Fraunces', Georgia, serif; font-weight: 700; font-size: 1.25rem; margin-bottom: 0.35rem; }
+.tut-text { font-size: 0.82rem; line-height: 1.55; min-height: 6.3em; }
+.tut-text b { color: var(--accent); font-weight: 500; }
+.tut-text kbd { font-family: inherit; font-size: 0.72rem; padding: 0 0.3rem; border: 1px solid var(--tut-line); border-radius: 4px; }
+.tut-dots { display: flex; justify-content: center; gap: 0.4rem; margin: 0.8rem 0 0.2rem; }
+.tut-dot { width: 0.6rem; height: 0.6rem; padding: 0 !important; border-radius: 50% !important; border: 1px solid var(--tut-line) !important; background: none !important; }
+.tut-dot.on { background: var(--accent) !important; border-color: var(--accent) !important; }
+.tut-actions { display: flex; justify-content: space-between; gap: 0.6rem; margin-top: 0.6rem; }
+.tut-actions button {
+  font: inherit;
+  font-size: 0.85rem;
+  padding: 0.5rem 0.95rem;
+  border: 1.5px solid var(--tut-line);
+  border-radius: var(--radius, 6px);
+  background: var(--tut-bg);
+  color: var(--tut-ink);
+  cursor: pointer;
+}
+.tut-actions .btn-accent { background: var(--accent); border-color: var(--accent); color: var(--accent-ink, var(--accent-text, #fff)); font-weight: 500; }
+.tut-actions button:disabled { opacity: 0.35; cursor: default; }
+.tut-caption {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0.45rem;
+  text-align: center;
+  font-size: 0.72rem;
+  color: var(--tut-muted);
+}
+.tut-caption:empty { display: none; }
+.tut-stage:has(.tut-caption:not(:empty)) { padding-bottom: 1.4rem; }
+.tut-pointer {
+  position: absolute;
+  z-index: 5;
+  width: 22px;
+  height: 22px;
+  margin: -4px 0 0 -4px;
+  border-radius: 50%;
+  background: rgba(44, 40, 38, 0.28);
+  border: 2px solid rgba(255, 255, 255, 0.9);
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.25);
+  transition: left 0.35s ease, top 0.35s ease;
+  pointer-events: none;
+}
+.tut-pointer[hidden] { display: none; }
+.tut-pointer::after {
+  content: '';
+  position: absolute;
+  inset: -2px;
+  border-radius: 50%;
+  border: 2px solid var(--accent);
+  opacity: 0;
+}
+.tut-pointer.press::after { animation: tut-tap 0.45s 0.3s ease-out; }
+.tut-pointer.long::after { animation: tut-tap 0.9s 0.3s ease-out; }
+.tut-pointer.right { background: rgba(196, 93, 62, 0.4); }
+.tut-chips { display: flex; flex-wrap: wrap; justify-content: center; gap: 0.45rem; max-width: 92%; }
+.tut-chip {
+  padding: 0.35rem 0.75rem;
+  border: 1.5px solid var(--tut-line);
+  border-radius: 999px;
+  background: var(--tut-bg);
+  color: var(--tut-muted);
+  font-size: 0.75rem;
+  white-space: nowrap;
+  transition: border-color 0.2s, color 0.2s, transform 0.2s;
+}
+.tut-chip.on { border-color: var(--accent); color: var(--tut-ink); transform: translateY(-2px); }
+.tut-key {
+  position: absolute;
+  right: 0.7rem;
+  top: 0.6rem;
+  min-width: 2rem;
+  padding: 0.2rem 0.5rem;
+  border: 1.5px solid var(--tut-line);
+  border-bottom-width: 3px;
+  border-radius: 6px;
+  background: var(--tut-bg);
+  color: var(--tut-ink);
+  font-family: 'DM Mono', monospace;
+  font-size: 0.8rem;
+  text-align: center;
+}
+.tut-key[hidden] { display: none; }
+.tut-key.idle { opacity: 0.35; }
+.tut-key.pop { animation: tut-key 0.3s ease; }
+@keyframes tut-key { 40% { transform: translateY(2px); border-bottom-width: 1.5px; } }
+@keyframes tut-tap { 0% { opacity: 0.9; transform: scale(0.6); } 100% { opacity: 0; transform: scale(2); } }
+@keyframes tut-fade { from { opacity: 0; } }
+@keyframes tut-rise { from { transform: translateY(12px); opacity: 0; } }
+@media (max-width: 420px) { .tut-box { padding: 1rem 1rem 0.9rem; } }
