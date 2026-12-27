@@ -3,9 +3,10 @@
 // divs (no <input>), so touch devices never open the on-screen keyboard.
 import { DIFFICULTIES, PEERS, rowOf, colOf } from './sudoku.js';
 import { MAX_LIVES } from './game.js';
+import { t } from './i18n.js';
 
 const $ = (sel) => document.querySelector(sel);
-const LEVELS = { ...Object.fromEntries(Object.entries(DIFFICULTIES).map(([k, d]) => [k, d.label])), scanned: 'Scanned' };
+const LEVELS = { ...Object.fromEntries(Object.entries(DIFFICULTIES).map(([k, d]) => [k, t(d.label)])), scanned: t('Scanned') };
 const THEME_KEY = 'sudoku.theme';
 const ICON_PAUSE = '<svg width="12" height="12" viewBox="0 0 12 12" fill="currentColor"><rect x="2" y="1" width="3" height="10" rx="1"/><rect x="7" y="1" width="3" height="10" rx="1"/></svg>';
 const ICON_PLAY = '<svg width="12" height="12" viewBox="0 0 12 12" fill="currentColor"><path d="M3 1.5v9a.5.5 0 0 0 .77.42l7-4.5a.5.5 0 0 0 0-.84l-7-4.5A.5.5 0 0 0 3 1.5z"/></svg>';
@@ -104,7 +105,7 @@ export class UI {
     $('#mistakes-btn').addEventListener('click', () => {
       const wasOn = this.game.s.shownMistakes.length > 0;
       const n = this.game.toggleShowMistakes();
-      if (!wasOn) this.toast(n ? `${n} mistake${n > 1 ? 's' : ''} found` : 'No mistakes 👍', n ? 'bad' : 'good');
+      if (!wasOn) this.toast(n ? (n > 1 ? t('{n} mistakes found', { n }) : t('1 mistake found')) : t('No mistakes 👍'), n ? 'bad' : 'good');
     });
 
     $('#pause-btn').addEventListener('click', () => this.setPaused(!this.paused));
@@ -174,7 +175,7 @@ export class UI {
     // A scanned puzzle restarts in the other mode; lives needs its one solution.
     const switchScanned = !force && difficulty === 'scanned';
     if (switchScanned && mode === 'lives' && !s.solution) {
-      this.toast('Lives mode needs a puzzle with exactly one solution');
+      this.toast(t('Lives mode needs a puzzle with exactly one solution'));
       this.render();
       return;
     }
@@ -182,9 +183,9 @@ export class UI {
     const inProgress = s.status === 'playing' && s.values.some((v, i) => v && !s.puzzle[i]);
     if (inProgress) {
       const ok = await this.dialog({
-        title: 'Start a new game?',
-        body: '<p>Your current progress will be lost.</p>',
-        buttons: [{ label: 'Cancel', value: 'no' }, { label: 'New game', value: 'yes', primary: true }],
+        title: t('Start a new game?'),
+        body: `<p>${t('Your current progress will be lost.')}</p>`,
+        buttons: [{ label: t('Cancel'), value: 'no' }, { label: t('New game'), value: 'yes', primary: true }],
       });
       if (ok !== 'yes') { this.render(); return; }
     }
@@ -205,7 +206,7 @@ export class UI {
       return;
     }
     if (this.selected == null) {
-      this.toast('Select a cell first');
+      this.toast(t('Select a cell first'));
       return;
     }
     if (this.notesMode) this.game.toggleNote(this.selected, v);
@@ -214,9 +215,9 @@ export class UI {
 
   check() {
     const { allCorrect, complete } = this.game.check();
-    if (allCorrect && complete) this.toast('Solved! 🎉', 'good');
-    else if (allCorrect) this.toast('All correct so far ✓', 'good');
-    else this.toast('Not all correct ✗', 'bad');
+    if (allCorrect && complete) this.toast(t('Solved! 🎉'), 'good');
+    else if (allCorrect) this.toast(t('All correct so far ✓'), 'good');
+    else this.toast(t('Not all correct ✗'), 'bad');
   }
 
   setPaused(paused) {
@@ -280,15 +281,15 @@ export class UI {
     this.flash([...Array(81).keys()], (i) => (rowOf(i) + colOf(i)) * 40);
     await wait(900);
     const res = await this.dialog({
-      title: 'You solved it! 🎉',
+      title: t('You solved it! 🎉'),
       body: `
-        <p>${LEVELS[s.difficulty]} · ${s.mode === 'lives' ? 'Lives' : 'Normal'} mode</p>
+        <p>${LEVELS[s.difficulty]} · ${s.mode === 'lives' ? t('Lives mode') : t('Normal mode')}</p>
         <table class="stats">
-          <tr><th>Time</th><td>${formatTime(s.elapsed)}${s.newBest ? ' 🏆 new best!' : ''}</td></tr>
-          ${s.mode === 'lives' ? `<tr><th>Mistakes</th><td>${s.mistakes}</td></tr>` : ''}
-          <tr><th>Hints</th><td>${s.hints}</td></tr>
+          <tr><th>${t('Time')}</th><td>${formatTime(s.elapsed)}${s.newBest ? ` 🏆 ${t('new best!')}` : ''}</td></tr>
+          ${s.mode === 'lives' ? `<tr><th>${t('Mistakes')}</th><td>${s.mistakes}</td></tr>` : ''}
+          <tr><th>${t('Hints')}</th><td>${s.hints}</td></tr>
         </table>`,
-      buttons: [{ label: 'Close', value: 'close' }, { label: 'New game', value: 'new', primary: true }],
+      buttons: [{ label: t('Close'), value: 'close' }, { label: t('New game'), value: 'new', primary: true }],
     });
     if (res === 'new') this.changeSetup(s.mode, s.difficulty, true);
   }
@@ -296,9 +297,9 @@ export class UI {
   async gameOver() {
     const s = this.game.s;
     const res = await this.dialog({
-      title: 'Game over 💔',
-      body: `<p>You ran out of lives after ${formatTime(s.elapsed)}.</p>`,
-      buttons: [{ label: 'Retry puzzle', value: 'retry' }, { label: 'New game', value: 'new', primary: true }],
+      title: t('Game over 💔'),
+      body: `<p>${t('You ran out of lives after {time}.', { time: formatTime(s.elapsed) })}</p>`,
+      buttons: [{ label: t('Retry puzzle'), value: 'retry' }, { label: t('New game'), value: 'new', primary: true }],
     });
     if (res === 'retry') this.game.restart();
     else if (res === 'new') this.changeSetup(s.mode, s.difficulty, true);
@@ -311,9 +312,9 @@ export class UI {
         <td>${best[`lives.${key}`] ? formatTime(best[`lives.${key}`]) : '–'}</td>
         <td>${best[`normal.${key}`] ? formatTime(best[`normal.${key}`]) : '–'}</td></tr>`).join('');
     await this.dialog({
-      title: 'Best times 🏆',
-      body: `<table class="stats"><tr><th></th><th>Lives</th><th>Normal</th></tr>${rows}</table>`,
-      buttons: [{ label: 'Close', value: 'close', primary: true }],
+      title: t('Best times 🏆'),
+      body: `<table class="stats"><tr><th></th><th>${t('Lives')}</th><th>${t('Normal')}</th></tr>${rows}</table>`,
+      buttons: [{ label: t('Close'), value: 'close', primary: true }],
     });
   }
 
@@ -380,12 +381,12 @@ export class UI {
       btn.firstChild.textContent = done ? '✓' : v;
       btn.lastChild.textContent = done ? '' : 9 - count;
       btn.disabled = !playing || (s.mode === 'lives' && done && !this.notesMode);
-      btn.setAttribute('aria-label', done ? `${v} (complete)` : `${v}, ${9 - count} left`);
+      btn.setAttribute('aria-label', done ? t('{v} (complete)', { v }) : t('{v}, {n} left', { v, n: 9 - count }));
     });
 
     const notesBtn = $('#notes-btn');
     notesBtn.setAttribute('aria-pressed', String(this.notesMode));
-    notesBtn.querySelector('.badge').textContent = this.notesMode ? 'on' : 'off';
+    notesBtn.querySelector('.badge').textContent = this.notesMode ? t('on') : t('off');
     $('#undo-btn').disabled = !playing || s.history.length === 0;
     $('#erase-btn').disabled = !playing;
     $('#hint-btn').disabled = !playing || !g.canHint();
@@ -401,11 +402,11 @@ export class UI {
   // ---------- Helpers ----------
 
   toast(msg, kind = '') {
-    const t = $('#toast');
-    t.textContent = msg;
-    t.className = `toast show ${kind}`;
+    const el = $('#toast');
+    el.textContent = msg;
+    el.className = `toast show ${kind}`;
     clearTimeout(this.toastTimer);
-    this.toastTimer = setTimeout(() => { t.className = 'toast'; }, 1800);
+    this.toastTimer = setTimeout(() => { el.className = 'toast'; }, 1800);
   }
 
   dialog({ title, body, buttons }) {

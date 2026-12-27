@@ -1,5 +1,6 @@
 // Tutorial pages: scripted moves on a mini board and number row built with the real board CSS.
 import { caption, el, keycap, pointer, steps } from './tutorial.js';
+import { t } from './i18n.js';
 
 const SOLUTION = '534678912672195348198342567859761423426853791713924856961537284287419635345286179';
 const GIVEN = '53..7....6..195....98....6.8...6...34..8.3..17...2...6.6....28....419..5....8..79';
@@ -58,8 +59,8 @@ const put = (values, i, d) => values.slice(0, i) + d + values.slice(i + 1);
 
 export const pages = [
   {
-    title: 'The rule',
-    text: 'Fill the grid so that every <b>row</b>, every <b>column</b> and every <b>3×3 box</b> contains the digits 1 to 9 exactly once. Bold digits are given. Every puzzle has exactly <b>one solution</b>.',
+    title: t('The rule'),
+    text: t('Fill the grid so that every <b>row</b>, every <b>column</b> and every <b>3×3 box</b> contains the digits 1 to 9 exactly once. Bold digits are given. Every puzzle has exactly <b>one solution</b>.'),
     scene(stage) {
       const b = miniBoard(stage, 225);
       const cap = caption(stage);
@@ -71,13 +72,13 @@ export const pages = [
           c.style.background = on ? 'var(--related)' : j === i ? 'var(--selected)' : 'transparent';
           if (k === 3) c.style.background = '';
         });
-        cap.set(['Row has 4 8 3 1', 'Column has 7 9 6 2 1 8', 'Box has 6 8 3 2', 'Only 5 is left'][k]);
+        cap.set([t('Row has 4 8 3 1'), t('Column has 7 9 6 2 1 8'), t('Box has 6 8 3 2'), t('Only 5 is left')][k]);
       });
     },
   },
   {
-    title: 'Enter digits',
-    text: '<b>Tap a cell</b>, then a digit in the number row below the board. The cell\'s row, column and box light up, and so does every <b>same digit</b>. On a keyboard: type <kbd>1</kbd>–<kbd>9</kbd>, arrows move.',
+    title: t('Enter digits'),
+    text: t('<b>Tap a cell</b>, then a digit in the number row below the board. The cell\'s row, column and box light up, and so does every <b>same digit</b>. On a keyboard: type <kbd>1</kbd>–<kbd>9</kbd>, arrows move.'),
     scene(stage) {
       const b = miniBoard(stage, 200);
       const nums = b.numpad();
@@ -94,8 +95,8 @@ export const pages = [
     },
   },
   {
-    title: 'Notes',
-    text: 'Not sure yet? Switch on <b>Notes</b> (or press <kbd>N</kbd>) and digits go in small as pencil marks – 1 top-left, 5 in the centre, 9 bottom-right. Placing a digit removes it from the notes in its row, column and box.',
+    title: t('Notes'),
+    text: t('Not sure yet? Switch on <b>Notes</b> (or press <kbd>N</kbd>) and digits go in small as pencil marks – 1 top-left, 5 in the centre, 9 bottom-right. Placing a digit removes it from the notes in its row, column and box.'),
     scene(stage) {
       const b = miniBoard(stage, 245);
       const key = keycap(stage);
@@ -113,8 +114,8 @@ export const pages = [
     },
   },
   {
-    title: 'Lives or Normal',
-    text: '<b>Lives</b>: every digit is checked at once – a wrong one turns red and costs one of <b>3 hearts</b>. <b>Normal</b>: no feedback while you type; use <b>Check</b> or <b>Show mistakes</b> when you want. Pick a difficulty from Easy to Expert.',
+    title: t('Lives or Normal'),
+    text: t('<b>Lives</b>: every digit is checked at once – a wrong one turns red and costs one of <b>3 hearts</b>. <b>Normal</b>: no feedback while you type; use <b>Check</b> or <b>Show mistakes</b> when you want. Pick a difficulty from Easy to Expert.'),
     scene(stage) {
       stage.style.flexDirection = 'column';
       stage.style.gap = '0.35rem';
@@ -131,8 +132,8 @@ export const pages = [
     },
   },
   {
-    title: 'Tools',
-    text: '<b>Undo</b>, <b>Erase</b> (<kbd>⌫</kbd>), <b>Hint</b> fills in one cell, the timer can be <b>paused</b>. Games save themselves. The 📷 button <b>scans a printed sudoku</b> from a photo, right in the browser. <kbd>?</kbd> opens this guide.',
+    title: t('Tools'),
+    text: t('<b>Undo</b>, <b>Erase</b> (<kbd>⌫</kbd>), <b>Hint</b> fills in one cell, the timer can be <b>paused</b>. Games save themselves. The 📷 button <b>scans a printed sudoku</b> from a photo, right in the browser. <kbd>?</kbd> opens this guide.'),
     scene(stage) {
       const b = miniBoard(stage, 225);
       const cap = caption(stage);
@@ -141,7 +142,7 @@ export const pages = [
         let v = GIVEN;
         order.slice(0, k).forEach(i => { v = put(v, i, SOLUTION[i]); });
         b.set(v, { sel: order[k - 1] ?? null, pop: order[k - 1] ?? -1 });
-        cap.set(k ? 'Hint' : '');
+        cap.set(k ? t('Hint') : '');
       });
     },
   },

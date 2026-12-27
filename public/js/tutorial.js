@@ -8,6 +8,7 @@
 //   the seconds since the page was shown on every animation frame.
 // The `?` key opens it; while open it swallows all keys (game shortcuts stay
 // quiet), ←/→ turn pages, Esc closes.
+import { t } from './i18n.js';
 
 export const el = (tag, cls = '', parent = null, html = '') => {
   const e = document.createElement(tag);
@@ -119,15 +120,15 @@ export function createTutorial({ pages, button = null, onOpen = null, onClose = 
   overlay.hidden = true;
   overlay.innerHTML = `
     <div class="tut-box" role="dialog" aria-modal="true" aria-labelledby="tutTitle">
-      <button type="button" class="tut-close" aria-label="Close" title="Close (Esc)">&times;</button>
-      <div class="tut-kicker">How to play <span class="tut-step"></span></div>
+      <button type="button" class="tut-close" aria-label="${t('Close')}" title="${t('Close (Esc)')}">&times;</button>
+      <div class="tut-kicker">${t('How to play')} <span class="tut-step"></span></div>
       <div class="tut-stage" aria-hidden="true"></div>
       <div class="tut-title" id="tutTitle"></div>
       <div class="tut-text"></div>
       <div class="tut-dots"></div>
       <div class="tut-actions">
-        <button type="button" class="tut-prev">Back</button>
-        <button type="button" class="btn-accent tut-next">Next</button>
+        <button type="button" class="tut-prev">${t('Back')}</button>
+        <button type="button" class="btn-accent tut-next">${t('Next')}</button>
       </div>
     </div>`;
   document.body.append(overlay);
@@ -151,7 +152,7 @@ export function createTutorial({ pages, button = null, onOpen = null, onClose = 
     q('.tut-text').innerHTML = p.text;
     q('.tut-step').textContent = `${page + 1} / ${pages.length}`;
     prev.disabled = page === 0;
-    next.textContent = page === pages.length - 1 ? 'Got it' : 'Next';
+    next.textContent = page === pages.length - 1 ? t('Got it') : t('Next');
     const dots = q('.tut-dots');
     dots.replaceChildren();
     pages.forEach((pg, k) => {

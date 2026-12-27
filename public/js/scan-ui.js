@@ -3,6 +3,7 @@
 // normal mode (checked against the rules, as there is no single solution).
 import { PEERS, rowOf, colOf } from './sudoku.js';
 import { grayFromSource, scan, readGrid, projector } from './scan.js';
+import { t } from './i18n.js';
 
 const $ = (sel) => document.querySelector(sel);
 const UNSURE = 0.9; // recognitions below this confidence are flagged
@@ -107,7 +108,7 @@ export class ScanView {
 
   async loadFile(file) {
     const status = $('#scan-status');
-    status.textContent = 'Reading photo…';
+    status.textContent = t('Reading photo…');
     status.className = 'scan-status';
     const url = URL.createObjectURL(file);
     try {
@@ -123,9 +124,9 @@ export class ScanView {
       $('#scan-intro').hidden = true;
       this.drawPhoto();
       this.applyRead(res);
-      if (!res.found) this.ui.toast('No grid found – drag the corners onto it', 'bad');
+      if (!res.found) this.ui.toast(t('No grid found – drag the corners onto it'), 'bad');
     } catch {
-      this.ui.toast('Could not read that image', 'bad');
+      this.ui.toast(t('Could not read that image'), 'bad');
       this.changed();
     } finally {
       URL.revokeObjectURL(url);
@@ -243,7 +244,7 @@ export class ScanView {
   input(v) {
     const i = this.selected;
     if (i == null) {
-      this.ui.toast('Select a cell first');
+      this.ui.toast(t('Select a cell first'));
       return;
     }
     this.grid[i] = this.grid[i] === v ? 0 : v;
@@ -297,12 +298,12 @@ export class ScanView {
     const status = $('#scan-status');
     let text, kind = '';
     if (!clues) text = '';
-    else if (conflicts.size) { text = 'Some digits clash (red). Fix them to continue.'; kind = 'bad'; }
-    else if (!this.result) text = 'Checking…';
-    else if (this.result.count === 1) { text = `${clues} clues · one solution → Lives mode`; kind = 'good'; }
-    else if (this.result.count > 1) text = `${clues} clues · several solutions → Normal mode`;
-    else { text = `${clues} clues · no solution, a digit is probably misread → Normal mode`; kind = 'bad'; }
-    if (this.unsure.size && !conflicts.size) text += ` · check the ${this.unsure.size} dotted cell${this.unsure.size > 1 ? 's' : ''}`;
+    else if (conflicts.size) { text = t('Some digits clash (red). Fix them to continue.'); kind = 'bad'; }
+    else if (!this.result) text = t('Checking…');
+    else if (this.result.count === 1) { text = t('{n} clues · one solution → Lives mode', { n: clues }); kind = 'good'; }
+    else if (this.result.count > 1) text = t('{n} clues · several solutions → Normal mode', { n: clues });
+    else { text = t('{n} clues · no solution, a digit is probably misread → Normal mode', { n: clues }); kind = 'bad'; }
+    if (this.unsure.size && !conflicts.size) text += ` · ${this.unsure.size > 1 ? t('check the {n} dotted cells', { n: this.unsure.size }) : t('check the dotted cell')}`;
     status.textContent = text;
     status.className = `scan-status ${kind}`;
     $('#scan-start').disabled = !this.result;
@@ -315,9 +316,9 @@ export class ScanView {
     const inProgress = s.status === 'playing' && s.values.some((v, i) => v && !s.puzzle[i]);
     if (inProgress) {
       const ok = await this.ui.dialog({
-        title: 'Start the scanned puzzle?',
-        body: '<p>Your current game will be lost.</p>',
-        buttons: [{ label: 'Cancel', value: 'no' }, { label: 'Start', value: 'yes', primary: true }],
+        title: t('Start the scanned puzzle?'),
+        body: `<p>${t('Your current game will be lost.')}</p>`,
+        buttons: [{ label: t('Cancel'), value: 'no' }, { label: t('Start'), value: 'yes', primary: true }],
       });
       if (ok !== 'yes') return;
     }
